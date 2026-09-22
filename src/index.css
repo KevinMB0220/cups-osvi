@@ -176,32 +176,45 @@ header {
   background: rgba(255, 255, 255, 0.03);
   backdrop-filter: blur(15px);
   border: 1px solid var(--border);
-  padding: 2rem;
+  padding: 1.5rem 1.5rem 2rem;
   position: relative;
-  transition: all 0.4s ease;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   flex-direction: column;
   align-items: center;
+  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.6);
 }
 
 .card:hover {
   border-color: var(--accent);
-  transform: translateY(-5px);
+  transform: translateY(-6px);
+  box-shadow: 0 30px 50px -20px rgba(255, 62, 62, 0.25);
 }
 
 .card-img-wrapper {
   width: 100%;
-  aspect-ratio: 1;
-  margin-bottom: 2rem;
+  aspect-ratio: 3 / 4;
+  margin-bottom: 1.5rem;
   overflow: hidden;
-  background: rgba(0,0,0,0.2);
+  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.3));
+  border: 1px solid var(--border);
+  position: relative;
+}
+
+.card-img-wrapper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 -40px 40px -30px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
 }
 
 .card-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
+  object-position: center 20%;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .card:hover .card-img {
@@ -249,7 +262,39 @@ header {
   font-family: var(--font-heading);
   font-weight: 900;
   font-size: 0.7rem;
+  letter-spacing: 1px;
   text-transform: uppercase;
+  z-index: 2;
+}
+
+.badge-premium,
+.badge-exclusiva {
+  background: linear-gradient(135deg, #f5d67d, #b8860b);
+  color: #1a1400;
+}
+
+.badge-racing {
+  background: #d40000;
+}
+
+.badge-limited {
+  background: #0a0a0a;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  padding: calc(0.4rem - 1px) calc(1rem - 1px);
+}
+
+.badge-fitted {
+  background: white;
+  color: #050505;
+}
+
+.badge-snapback {
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+  border: 1px solid var(--border);
+  backdrop-filter: blur(6px);
+  padding: calc(0.4rem - 1px) calc(1rem - 1px);
 }
 
 .btn {
@@ -619,24 +664,22 @@ footer {
   background: rgba(255, 255, 255, 0.02);
 }
 
-.combo-watch-mini .mini-image-wrapper img {
-  object-fit: contain;
-}
-
 .mini-image-wrapper {
   position: relative;
-  aspect-ratio: 1;
+  aspect-ratio: 3 / 4;
   width: 100%;
   max-width: 150px;
   margin-bottom: 1rem;
   background: rgba(255, 255, 255, 0.02);
   overflow: hidden;
+  border: 1px solid var(--border);
 }
 
 .mini-image-wrapper img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 20%;
   transition: transform 0.4s ease;
 }
 
@@ -736,31 +779,6 @@ footer {
   background: white;
   color: black;
   box-shadow: 0 0 25px rgba(255, 255, 255, 0.6);
-}
-
-/* Watches Section & Premium Styling */
-.watches-section {
-  border-top: 1px solid var(--border);
-}
-
-.card-watch {
-  border-color: rgba(255, 255, 255, 0.05);
-}
-
-.card-watch:hover {
-  border-color: #ffd700;
-  box-shadow: 0 0 25px rgba(255, 215, 0, 0.15);
-}
-
-.card-watch .exclusive-badge {
-  background: #ffd700;
-  color: black;
-}
-
-.card-watch .btn:hover {
-  background: #ffd700;
-  color: black;
-  transform: skewX(-5deg);
 }
 
 /* Media Queries & Responsive Refinements */

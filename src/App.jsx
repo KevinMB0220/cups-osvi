@@ -3,167 +3,169 @@ import React, { useState } from 'react'
 const PRODUCTS = [
   {
     id: 1,
-    name: "Chicago Sox Retro",
+    name: "Amiri Jazz Hollywood",
     price: "₡12,000",
-    description: "Crema y negro. El diseño clásico de Chicago Sox para complementar tu outfit urbano.",
-    image: "/images/cap_new1.png"
+    badge: "EXCLUSIVA",
+    description: "Negro con bordado blanco 'Amiri Jazz Café and Music' y parche lateral. Estilo urbano de alta gama.",
+    image: "/images/caps/cap_amiri_jazz.jpg"
   },
   {
     id: 2,
-    name: "Amiri Bones Black",
+    name: "AM Monogram Blanca",
     price: "₡12,000",
-    description: "Negro y dorado con bordado de huesos Amiri en relieve. Estilo exclusivo de alta gama.",
-    image: "/images/cap_new2.png"
+    badge: "NEW ARRIVAL",
+    description: "Blanco con logo AM bordado en negro y malla trasera transpirable. Diseño trucker minimalista.",
+    image: "/images/caps/cap_am_white.jpg"
   },
   {
     id: 3,
-    name: "New York Yankees Chocolate",
+    name: "AM Monogram Beige",
     price: "₡12,000",
-    description: "Crema y marrón. La elegancia otoñal perfecta con el bordado icónico de la gran manzana.",
-    image: "/images/cap_new3.png"
+    badge: "NEW ARRIVAL",
+    description: "Beige con logo AM bordado en blanco y malla café. Combinación en tonos tierra elegante.",
+    image: "/images/caps/cap_am_tan.jpg"
   },
   {
     id: 4,
-    name: "New York Yankees Crimson",
-    price: "₡12,000",
-    description: "Rojo encendido con visera y detalles en blanco puro. Estilo deportivo y vibrante.",
-    image: "/images/cap_new4.png"
+    name: "LA Dodgers Pink Sky",
+    price: "₡14,000",
+    badge: "FITTED",
+    description: "New Era 59FIFTY ajuste cerrado. Rosa con visera celeste y logo LA bordado en relieve. Talla 7 1/8.",
+    image: "/images/caps/cap_dodgers_pink.jpg"
   },
   {
     id: 5,
-    name: "Los Angeles Dodgers Royal",
-    price: "₡12,000",
-    description: "Crema y azul marino. La corona de LA para lucir con máxima presencia streetwear.",
-    image: "/images/cap_new5.png"
+    name: "NY Yankees Pink Panther",
+    price: "₡14,000",
+    badge: "FITTED",
+    description: "New Era 59FIFTY ajuste cerrado. Rosa con visera negra y logo NY bordado en negro. Talla 7 1/8.",
+    image: "/images/caps/cap_yankees_pink.jpg"
   },
   {
     id: 6,
-    name: "Boston Celtics Shamrock",
-    price: "₡12,000",
-    description: "Crema y verde. Clásico diseño de los Celtics con el trébol y duendecillo icónico.",
-    image: "/images/cap_new6.png"
+    name: "Diamondbacks Chrome Flame",
+    price: "₡13,000",
+    badge: "LIMITED",
+    description: "9FORTY ajustable en caqui y verde con visera de flamas y cruces bordadas estilo Chrome Hearts.",
+    image: "/images/caps/cap_diamondbacks_chrome.jpg"
   },
   {
     id: 7,
-    name: "Los Angeles Lakers Desert Gold",
+    name: "Clemont Rose Gótico",
     price: "₡12,000",
-    description: "Crema monocromático con logo sutil de los Lakers bordado en tono desierto elegante.",
-    image: "/images/cap_new7.png"
+    badge: "NEW ARRIVAL",
+    description: "Gorra tonal rosa con tipografía gótica bordada y grabado floral en relieve sobre la copa.",
+    image: "/images/caps/cap_clemont_rose.jpg"
   },
   {
     id: 8,
-    name: "Chicago Sox Gold Accent",
-    price: "₡12,000",
-    description: "Negro y marrón claro con el logo de Chicago Sox bordado en hilo dorado premium.",
-    image: "/images/cap_new8.png"
+    name: "Versace Medallion Black",
+    price: "₡15,000",
+    badge: "PREMIUM",
+    description: "Negro con placa dorada Medusa y estampado jacquard de greca griega. Acabado de lujo.",
+    image: "/images/caps/cap_versace_black.jpg"
   },
   {
     id: 9,
-    name: "Oakland Athletics Classic",
+    name: "Versace Medusa Red",
+    price: "₡15,000",
+    badge: "PREMIUM",
+    description: "Roja con parche de cuero y cabeza de Medusa dorada en relieve. Grecas grabadas en la visera.",
+    image: "/images/caps/cap_versace_red.jpg"
+  },
+  {
+    id: 10,
+    name: "Versace Medallion Tan",
+    price: "₡15,000",
+    badge: "PREMIUM",
+    description: "Beige con medallón circular dorado y estampado de greca griega en jacquard tono sobre tono.",
+    image: "/images/caps/cap_versace_tan.jpg"
+  },
+  {
+    id: 11,
+    name: "Volcom Stone Black",
     price: "₡12,000",
-    description: "Crema y verde oscuro con logo clásico 'A's' de Oakland bordado en relieve.",
-    image: "/images/cap_new9.png"
-  }
-]
-
-const WATCHES = [
-  {
-    id: 1,
-    name: "Rolex Submariner Sunset",
-    price: "₡25,000",
-    description: "Esfera naranja degradada con bisel topográfico negro y naranja exclusivo.",
-    image: "/images/watch1.jpg"
+    badge: "SNAPBACK",
+    description: "Snapback negro clásico con parche circular Volcom Stone bordado. Ajuste universal.",
+    image: "/images/caps/cap_volcom_black.jpg"
   },
   {
-    id: 2,
-    name: "Rolex Day-Date Classic",
-    price: "₡25,000",
-    description: "Esfera dorada cepillada y bisel estriado clásico.",
-    image: "/images/watch2.jpg"
+    id: 12,
+    name: "Rip Curl California",
+    price: "₡12,000",
+    badge: "SNAPBACK",
+    description: "Snapback negro con parche 'California, A Product of the Search' y oso icónico bordado.",
+    image: "/images/caps/cap_ripcurl_california.jpg"
   },
   {
-    id: 3,
-    name: "Rolex Day-Date Ice Blue",
-    price: "₡25,000",
-    description: "Esfera azul glaciar con números romanos y acabado pulido premium.",
-    image: "/images/watch3.jpg"
+    id: 13,
+    name: "Rip Curl Surfing Co",
+    price: "₡12,000",
+    badge: "SNAPBACK",
+    description: "Snapback negro con parche rectangular 'Ripcurl Surfing Co' bordado en tono arena.",
+    image: "/images/caps/cap_ripcurl_surfing.jpg"
   },
   {
-    id: 4,
-    name: "Rolex Submariner Hulk",
-    price: "₡25,000",
-    description: "Esfera verde esmeralda con bisel topográfico premium.",
-    image: "/images/watch4.jpg"
+    id: 14,
+    name: "Hurley Classic Black",
+    price: "₡12,000",
+    badge: "SNAPBACK",
+    description: "Trucker negro con parche rectangular Hurley y malla trasera transpirable.",
+    image: "/images/caps/cap_hurley_black.jpg"
+  },
+  {
+    id: 15,
+    name: "Ferrari Puma White 44",
+    price: "₡13,000",
+    badge: "RACING",
+    description: "Blanca con escudo Ferrari y número 44 bordado en rojo. Edición Puma Motorsport.",
+    image: "/images/caps/cap_ferrari_white.jpg"
+  },
+  {
+    id: 16,
+    name: "Ferrari Puma Racing Red",
+    price: "₡13,000",
+    badge: "RACING",
+    description: "Roja con costuras en relieve, escudo Ferrari y logo Puma bordado. Edición Motorsport.",
+    image: "/images/caps/cap_ferrari_red.jpg"
+  },
+  {
+    id: 17,
+    name: "Supreme Box Logo NY",
+    price: "₡14,000",
+    badge: "LIMITED",
+    description: "New Era 9FORTY roja con box logo Supreme y bordado NY Yankees en blanco.",
+    image: "/images/caps/cap_supreme_ny.jpg"
   }
 ]
 
 const COMBOS = [
   {
     id: 1,
-    name: "Combo Dúo Urbano",
-    priceOriginal: "₡24,000",
-    priceCombo: "₡20,000",
-    description: "Une el estilo retro clásico de Chicago Sox con los emblemáticos detalles de Amiri Bones. Un dúo urbano insuperable.",
-    caps: [1, 2],
+    name: "Combo Luxury Elite",
+    priceOriginal: "₡30,000",
+    priceCombo: "₡26,000",
+    description: "Une el lujo total: Versace Medallion Black con placa Medusa dorada y Versace Medusa Red con parche de cuero. Estatus puro.",
+    caps: [8, 9],
     discount: "Ahorra ₡4,000"
   },
   {
     id: 2,
-    name: "Combo Champions Pack",
-    priceOriginal: "₡24,000",
-    priceCombo: "₡20,000",
-    description: "Llévate la vibra ganadora a donde vayas. Combina la corona de los Boston Celtics Shamrock y los Lakers Desert Gold.",
-    caps: [6, 7],
+    name: "Combo Racing Pack",
+    priceOriginal: "₡26,000",
+    priceCombo: "₡22,000",
+    description: "Para los fanáticos de la velocidad. Combina Ferrari Puma White 44 y Ferrari Puma Racing Red, edición Motorsport.",
+    caps: [15, 16],
     discount: "Ahorra ₡4,000"
   },
   {
     id: 3,
-    name: "Triple Pack Street Elite",
+    name: "Triple Pack Street Classics",
     priceOriginal: "₡36,000",
     priceCombo: "₡29,900",
-    description: "La mejor selección para tu rotación semanal. Combina Chicago Sox Gold Accent, Oakland Athletics y Yankees Chocolate.",
-    caps: [8, 9, 3],
+    description: "La rotación perfecta para el streetwear diario. Combina Volcom Stone Black, Rip Curl California y Hurley Classic Black.",
+    caps: [11, 12, 14],
     discount: "Ahorra ₡6,100"
-  },
-  {
-    id: 4,
-    name: "Combo Reloj + Gorra Esmeralda",
-    priceOriginal: "₡37,000",
-    priceCombo: "₡33,000",
-    description: "El dúo perfecto: Rolex Submariner Hulk con esfera verde esmeralda y gorra Boston Celtics Shamrock en crema y verde. Coordina tu estilo como un campeón.",
-    watch: 4,
-    caps: [6],
-    discount: "Ahorra ₡4,000"
-  },
-  {
-    id: 5,
-    name: "Combo Reloj + Gorra Gold Elite",
-    priceOriginal: "₡37,000",
-    priceCombo: "₡33,000",
-    description: "Lujo en tonos dorados: Rolex Day-Date Classic con esfera cepillada y gorra Lakers Desert Gold en crema con logo desierto. Elegancia monocromática premium.",
-    watch: 2,
-    caps: [7],
-    discount: "Ahorra ₡4,000"
-  },
-  {
-    id: 6,
-    name: "Combo Reloj + Gorra Royal Blue",
-    priceOriginal: "₡37,000",
-    priceCombo: "₡33,000",
-    description: "Precisión azul glaciar: Rolex Day-Date Ice Blue con esfera azul y gorra Los Angeles Dodgers Royal en crema y azul marino. Presencia streetwear máxima.",
-    watch: 3,
-    caps: [5],
-    discount: "Ahorra ₡4,000"
-  },
-  {
-    id: 7,
-    name: "Combo Reloj + Gorra Sunset Flame",
-    priceOriginal: "₡37,000",
-    priceCombo: "₡33,000",
-    description: "Energía cálida en tu muñeca y cabeza: Rolex Submariner Sunset con esfera naranja degradada y gorra Yankees Crimson en rojo encendido. Vibra deportiva vibrante.",
-    watch: 1,
-    caps: [4],
-    discount: "Ahorra ₡4,000"
   }
 ]
 
@@ -172,7 +174,6 @@ function App() {
 
   // Carousel States
   const [capIndex, setCapIndex] = useState(0)
-  const [watchIndex, setWatchIndex] = useState(0)
 
   // Combo Selection State (Default to first combo)
   const [selectedComboId, setSelectedComboId] = useState(COMBOS[0].id)
@@ -197,13 +198,6 @@ function App() {
     setCapIndex((prev) => (prev === 0 ? PRODUCTS.length - 1 : prev - 1))
   }
 
-  const nextWatch = () => {
-    setWatchIndex((prev) => (prev === WATCHES.length - 1 ? 0 : prev + 1))
-  }
-  const prevWatch = () => {
-    setWatchIndex((prev) => (prev === 0 ? WATCHES.length - 1 : prev - 1))
-  }
-
   // Get active combo object
   const activeCombo = COMBOS.find(c => c.id === selectedComboId)
 
@@ -221,7 +215,7 @@ function App() {
           <div className="container">
             <div className="badge-hero">STREETWEAR & ACCESSORIES ELITE</div>
             <h1>THE STYLE <br/>YOU DESERVE</h1>
-            <p>No es solo ropa, es tu identidad. Elevamos el estándar del estilo urbano con gorras exclusivas y relojes de alta gama diseñados para destacar.</p>
+            <p>No es solo ropa, es tu identidad. Elevamos el estándar del estilo urbano con gorras exclusivas de las mejores marcas, diseñadas para destacar.</p>
           </div>
         </section>
 
@@ -241,7 +235,7 @@ function App() {
                   {PRODUCTS.map(product => (
                     <div key={product.id} className="carousel-slide">
                       <div className="card">
-                        <div className="exclusive-badge">NEW ARRIVAL</div>
+                        <div className={`exclusive-badge badge-${product.badge.toLowerCase().replace(/\s+/g, '-')}`}>{product.badge}</div>
                         <div className="card-img-wrapper">
                           <img src={product.image} alt={product.name} className="card-img" />
                         </div>
@@ -320,22 +314,8 @@ function App() {
                     </div>
                     <p className="combo-preview-desc">{activeCombo.description}</p>
                     
-                    {/* Visual representation of included watch and caps */}
+                    {/* Visual representation of included caps */}
                     <div className="combo-caps-row">
-                      {activeCombo.watch && (() => {
-                        const watch = WATCHES.find(w => w.id === activeCombo.watch)
-                        if (!watch) return null
-                        return (
-                          <div key={`watch-${watch.id}`} className="combo-cap-mini combo-watch-mini">
-                            <div className="mini-image-wrapper">
-                              <img src={watch.image} alt={watch.name} />
-                              <span className="mini-number">R</span>
-                            </div>
-                            <h4>{watch.name}</h4>
-                            <span className="mini-price">{watch.price}</span>
-                          </div>
-                        )
-                      })()}
                       {activeCombo.caps.map((capId, idx) => {
                         const cap = PRODUCTS.find(p => p.id === capId)
                         if (!cap) return null
@@ -374,60 +354,6 @@ function App() {
           </div>
         </section>
 
-        {/* WATCHES CAROUSEL SECTION */}
-        <section className="products-section watches-section">
-          <div className="container">
-            <h2 className="section-title">RELOJES DE LUJO</h2>
-            <p className="section-subtitle">Exclusividad y precisión en tu muñeca</p>
-            
-            <div className="carousel-container">
-              <button className="carousel-btn prev" onClick={prevWatch} aria-label="Anterior">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-              </button>
-              
-              <div className="carousel-viewport">
-                <div className="carousel-track" style={{ transform: `translateX(-${watchIndex * 100}%)` }}>
-                  {WATCHES.map(watch => (
-                    <div key={watch.id} className="carousel-slide">
-                      <div className="card card-watch">
-                        <div className="exclusive-badge">PREMIUM</div>
-                        <div className="card-img-wrapper">
-                          <img src={watch.image} alt={watch.name} className="card-img" />
-                        </div>
-                        <h3>{watch.name}</h3>
-                        <p>{watch.description}</p>
-                        <div className="card-footer">
-                          <span className="price">{watch.price}</span>
-                          <button 
-                            className="btn" 
-                            onClick={() => handleConsult(watch.name)}
-                          >
-                            Consultar Reloj
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <button className="carousel-btn next" onClick={nextWatch} aria-label="Siguiente">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-              </button>
-            </div>
-
-            <div className="carousel-dots">
-              {WATCHES.map((_, idx) => (
-                <button 
-                  key={idx} 
-                  className={`dot ${idx === watchIndex ? 'active' : ''}`}
-                  onClick={() => setWatchIndex(idx)}
-                  aria-label={`Ir a diapositiva ${idx + 1}`}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
       </main>
 
       <footer>
