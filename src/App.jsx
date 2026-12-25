@@ -46,6 +46,97 @@ function WhatsAppIcon({ size = 20 }) {
   )
 }
 
+const HERO_ITEMS = [8, 4, 17, 1, 9, 6, 15].map((id) => byId[id])
+const HERO_INTERVAL = 3200
+
+function HeroDeck({ onOpen }) {
+  const n = HERO_ITEMS.length
+  const [active, setActive] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [touchX, setTouchX] = useState(null)
+
+  useEffect(() => {
+    if (paused) return
+    const t = setInterval(() => setActive((v) => (v + 1) % n), HERO_INTERVAL)
+    return () => clearInterval(t)
+  }, [paused, active, n])
+
+  const go = (dir) => setActive((v) => (v + dir + n) % n)
+  const current = HERO_ITEMS[active]
+
+  const posOf = (k) => {
+    const d = (k - active + n) % n
+    if (d === 0) return 'center'
+    if (d === 1) return 'right'
+    if (d === n - 1) return 'left'
+    if (d === 2) return 'back-r'
+    if (d === n - 2) return 'back-l'
+    return 'hidden'
+  }
+
+  return (
+    <div
+      className="hero-visual"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <div
+        className="deck"
+        onTouchStart={(e) => { setTouchX(e.touches[0].clientX); setPaused(true) }}
+        onTouchEnd={(e) => {
+          if (touchX !== null) {
+            const dx = e.changedTouches[0].clientX - touchX
+            if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1)
+          }
+          setTouchX(null)
+          setPaused(false)
+        }}
+      >
+        <div className="hero-glow" aria-hidden="true" />
+        {HERO_ITEMS.map((p, k) => {
+          const pos = posOf(k)
+          return (
+            <button
+              key={p.id}
+              className={`deck-card pos-${pos}`}
+              onClick={() => (pos === 'center' ? onOpen(p) : setActive(k))}
+              tabIndex={pos === 'center' || pos === 'left' || pos === 'right' ? 0 : -1}
+              aria-hidden={pos === 'hidden' || pos.startsWith('back')}
+              aria-label={pos === 'center' ? `Ver detalles de ${p.name}` : `Mostrar ${p.name}`}
+            >
+              <span className="deck-inner">
+                <img src={p.image} alt="" draggable="false" />
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="deck-caption" key={current.id}>
+        <div className="deck-caption-info">
+          <span className="deck-caption-no">N°{String(current.id).padStart(2, '0')} · {current.badge}</span>
+          <strong>{current.name}</strong>
+        </div>
+        <span className="deck-caption-price">{fmt(current.price)}</span>
+        <a
+          className="btn-icon"
+          href={waLink(`¡Hola! Me interesa la gorra *${current.name}* (${fmt(current.price)}). ¿Está disponible?`)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Pedir ${current.name} por WhatsApp`}
+        >
+          <WhatsAppIcon size={16} /> Pedir
+        </a>
+        <span
+          className={`deck-progress ${paused ? 'is-paused' : ''}`}
+          style={{ animationDuration: `${HERO_INTERVAL}ms` }}
+          aria-hidden="true"
+        />
+      </div>
+    </div>
+  )
+}
+
 function ProductModal({ product, onClose }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
@@ -95,9 +186,10 @@ function ProductCard({ product, onOpen }) {
     <article className="card">
       <button className="card-media" onClick={() => onOpen(product)} aria-label={`Ver detalles de ${product.name}`}>
         <img src={product.image} alt={product.name} loading="lazy" />
-        <span className={`tag tag-${slug(product.badge)}`}>{product.badge}</span>
-        <span className="card-quick">Ver detalles</span>
       </button>
+      <span className={`tag tag-${slug(product.badge)}`}>{product.badge}</span>
+      <span className="card-no" aria-hidden="true">N°{String(product.id).padStart(2, '0')}</span>
+      <span className="card-quick" aria-hidden="true">Ver detalles</span>
       <div className="card-body">
         <h3>{product.name}</h3>
         <div className="card-row">
@@ -109,7 +201,7 @@ function ProductCard({ product, onOpen }) {
             rel="noopener noreferrer"
             aria-label={`Pedir ${product.name} por WhatsApp`}
           >
-            <WhatsAppIcon size={18} /> Pedir
+            <WhatsAppIcon size={16} /> Pedir
           </a>
         </div>
       </div>
@@ -178,12 +270,7 @@ function App() {
                 <li><strong>{COMBOS.length}</strong><span>combos con descuento</span></li>
               </ul>
             </div>
-            <div className="hero-visual" aria-hidden="true">
-              <img className="hv hv-1" src={byId[4].image} alt="" />
-              <img className="hv hv-2" src={byId[8].image} alt="" />
-              <img className="hv hv-3" src={byId[17].image} alt="" />
-              <div className="hero-glow" />
-            </div>
+<HeroDeck onOpen={setSelected} />
           </div>
         </section>
 
