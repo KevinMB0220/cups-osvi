@@ -187,8 +187,13 @@ function Combo({ combo }) {
   )
 }
 
-function ChatPreview({ cap }) {
-  const [intro, , ask, link] = capMessage(cap).split('\n\n')
+/* Ejemplo del pedido: sale del mismo texto que se envía, para que siempre sea idéntico. */
+const SAMPLE = COMBOS.find((c) => c.slug === 'street-classics-x3')
+
+function ChatPreview() {
+  const [intro, order, ask, link] = comboMessage(SAMPLE, SAMPLE.caps.map((id) => byId[id])).split('\n\n')
+  const lines = order.split('\n')
+  const [title, price] = [lines[0].replaceAll('*', ''), lines.at(-1)]
   return (
     <figure className="chat">
       <div className="chat-window">
@@ -197,11 +202,15 @@ function ChatPreview({ cap }) {
           <b>Caps Osvi</b>
         </div>
         <div className="bubble">
-          <img src={`/images/share/gorra-${cap.slug}.jpg`} alt={`Tarjeta con la foto, el nombre y el precio de ${cap.name}`} width="1200" height="630" loading="lazy" />
+          <img src={`/images/share/combo-${SAMPLE.slug}.jpg`} alt={`Tarjeta con las fotos y el precio del ${title}`} width="1200" height="630" loading="lazy" />
           <p>{intro}</p>
-          <p><b>{cap.name}</b>{cap.size && `, talla ${cap.size}`}<br />{fmt(cap.price)}</p>
+          <div className="bubble-order">
+            <b>{title}</b>
+            <ul>{lines.slice(1, -1).map((l) => <li key={l}>{l.replace('- ', '')}</li>)}</ul>
+            {price}
+          </div>
           <p>{ask}</p>
-          <p className="bubble-link">{link.replace('https://', '')}</p>
+          <p className="bubble-link">{link}</p>
         </div>
       </div>
       <figcaption>Así llega tu pedido: con la foto y el mensaje ya escrito.</figcaption>
@@ -356,7 +365,7 @@ function App() {
                 <li><h3>Coordinamos</h3><p>El pago y la entrega los acordamos en el mismo chat.</p></li>
               </ol>
             </div>
-            <ChatPreview cap={heroCap} />
+            <ChatPreview />
           </div>
         </section>
       </main>
