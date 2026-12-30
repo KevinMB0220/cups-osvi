@@ -13,7 +13,6 @@ const WIDE_ID = 4
 const cutout = (p) => `/images/cutouts/${p.photo}.webp`
 const photo = (p) => `/images/caps/${p.photo}.jpg`
 // Resplandor: la misma gorra difuminada, para que la luz tenga sus propios colores
-const glow = (p) => ({ '--glow': `url(/images/glows/${p.photo}.webp)` })
 const capFromPath = () => {
   const m = window.location.pathname.match(/^\/gorra\/([^/]+)/)
   return (m && PRODUCTS.find((p) => p.slug === m[1])) || null
@@ -45,14 +44,6 @@ function WhatsAppIcon({ size = 20 }) {
   )
 }
 
-function Chevron({ flip }) {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" transform={flip ? 'rotate(180)' : undefined}>
-      <path d="m9 5 7 7-7 7" />
-    </svg>
-  )
-}
-
 function OrderLink({ message, label, className = 'btn', children }) {
   return (
     <a className={className} href={waLink(message)} target="_blank" rel="noopener noreferrer" aria-label={label}>
@@ -61,8 +52,8 @@ function OrderLink({ message, label, className = 'btn', children }) {
   )
 }
 
-const heroNeighbor = (cap, dir) =>
-  HERO_CAPS[(HERO_CAPS.indexOf(cap) + dir + HERO_CAPS.length) % HERO_CAPS.length]
+const HERO_SECONDS = 5
+const nextHero = (cap) => HERO_CAPS[(HERO_CAPS.indexOf(cap) + 1) % HERO_CAPS.length]
 
 const loadCutout = (cap) => {
   const img = new Image()
@@ -73,50 +64,43 @@ const loadCutout = (cap) => {
 /* La portada pasa sola, como un mazo: la gorra de encima se aparta y la siguiente ya está debajo. */
 function Hero({ cap, onPick, onOpen, paused }) {
   const section = useRef(null)
-  const [turn, setTurn] = useState({ prev: null, dir: 1, manual: false })
+  const [prev, setPrev] = useState(null)
   const [held, setHeld] = useState(false)
   const [inView, setInView] = useState(true)
 
-  const step = useCallback((dir, manual) => {
-    setTurn({ prev: cap, dir, manual })
-    onPick(heroNeighbor(cap, dir))
-  }, [cap, onPick])
-
   useEffect(() => {
-    const seen = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.4 })
+    const seen = new IntersectionObserver(([e]) => setInView(e.isIntersecting))
     seen.observe(section.current)
     return () => seen.disconnect()
   }, [])
 
   useEffect(() => {
-    const ready = loadCutout(heroNeighbor(cap, 1))
+    const next = nextHero(cap)
+    const ready = loadCutout(next)
     if (paused || held || !inView) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let live = true
-    // Si la persona usó las flechas, le damos más tiempo con la gorra que escogió
     const timer = setInterval(async () => {
       if (document.hidden) return
       await ready
-      if (live) step(1, false)
-    }, turn.manual ? 10000 : 5000)
+      if (!live) return
+      setPrev(cap)
+      onPick(next)
+    }, HERO_SECONDS * 1000)
     return () => { live = false; clearInterval(timer) }
-  }, [cap, paused, held, inView, turn.manual, step])
+  }, [cap, paused, held, inView, onPick])
 
-  const { prev, dir } = turn
   const layers = prev ? [prev, cap] : [cap]
   const motion = (c) => {
     if (!prev) return 'is-first'
-    if (c === cap) return dir > 0 ? 'from-under' : 'from-side'
-    return dir > 0 ? 'is-leaving to-side' : 'is-leaving to-under'
+    return c === cap ? 'from-under' : 'is-leaving'
   }
 
   return (
     <section className="hero" ref={section}>
-      <div className="hero-lights" aria-hidden="true">
-        {layers.map((c) => (
-          <div className={`hero-light ${c === cap ? '' : 'is-leaving'}`} key={c.id} style={glow(c)} />
-        ))}
-      </div>
+      <picture className="hero-street">
+        <source media="(max-width: 860px)" srcSet="/images/street/tall.webp" />
+        <img src="/images/street/wide.webp" alt="" fetchPriority="high" />
+      </picture>
       <div className="wrap hero-stage">
         <div className="hero-copy">
           <h1 lang="en">The style you&nbsp;deserve.</h1>
@@ -129,24 +113,20 @@ function Hero({ cap, onPick, onOpen, paused }) {
               <img key={c.id} className={motion(c)} src={cutout(c)} alt="" fetchPriority="high" />
             ))}
           </button>
-          <div className="hero-nav" onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)}>
-            <button className="arrow" onClick={() => step(-1, true)} aria-label="Gorra anterior"><Chevron flip /></button>
-            <p aria-live={turn.manual ? 'polite' : 'off'}>
-              <span className="hero-label" key={cap.id}><b>{cap.name}</b><span>{fmt(cap.price)}</span></span>
-            </p>
-            <button className="arrow" onClick={() => step(1, true)} aria-label="Gorra siguiente"><Chevron /></button>
-          </div>
+          <p className="hero-label" key={cap.id}><b>{cap.name}</b><span>{fmt(cap.price)}</span></p>
         </div>
 
-        {/* Se detiene mientras se apunta al botón, para no cambiar la gorra justo al pedirla */}
-        <div
-          className="hero-actions"
-          onPointerEnter={() => setHeld(true)}
-          onPointerLeave={() => setHeld(false)}
-          onFocus={(e) => e.target.matches(':focus-visible') && setHeld(true)}
-          onBlur={() => setHeld(false)}
-        >
-          <OrderLink message={capMessage(cap)} label={`Pedir ${cap.name} por WhatsApp`}>Pedir esta gorra</OrderLink>
+        <div className="hero-actions">
+          {/* Espera mientras el mouse o el teclado están en el botón, para no cambiar la gorra justo al pedirla */}
+          <span
+            className="hero-order"
+            onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
+            onPointerLeave={() => setHeld(false)}
+            onFocus={(e) => e.target.matches(':focus-visible') && setHeld(true)}
+            onBlur={() => setHeld(false)}
+          >
+            <OrderLink message={capMessage(cap)} label={`Pedir ${cap.name} por WhatsApp`}>Pedir esta gorra</OrderLink>
+          </span>
           <a className="btn btn-quiet" href="#catalogo">Ver todas</a>
         </div>
       </div>
@@ -156,7 +136,7 @@ function Hero({ cap, onPick, onOpen, paused }) {
 
 function ProductTile({ product, wide, onOpen }) {
   return (
-    <li className={`tile ${product.flush ? 'is-flush' : ''} ${wide ? 'is-wide' : ''}`} style={glow(product)}>
+    <li className={`tile ${product.flush ? 'is-flush' : ''} ${wide ? 'is-wide' : ''}`}>
       <button className="stage" onClick={() => onOpen(product)} aria-label={`Ver detalles de ${product.name}`}>
         <img src={cutout(product)} alt="" loading="lazy" />
       </button>
@@ -177,7 +157,7 @@ function Combo({ combo }) {
   return (
     <article id={`combo-${combo.slug}`} className="combo">
       <div className={`stage combo-caps count-${caps.length}`}>
-        {caps.map((c) => <span key={c.id} style={glow(c)}><img src={cutout(c)} alt={c.name} loading="lazy" /></span>)}
+        {caps.map((c) => <span key={c.id}><img src={cutout(c)} alt={c.name} loading="lazy" /></span>)}
       </div>
       <h3>{combo.name}</h3>
       <p>{caps.map((c) => c.name).join(' + ')}</p>
