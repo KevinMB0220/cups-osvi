@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0a0a0a"/>
-  <path d="M7 44 C6 28 16 15 30 15 C41 15 48 23 49 35 L49 44 Z" fill="#ff3e3e"/>
-  <path d="M28 15.5 C23 23 21 33 22 44" fill="none" stroke="#b02020" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M30 15.5 C37 21 40 31 40 44" fill="none" stroke="#b02020" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M43 37.5 C50 36 59 38.5 61 43.5 C62 46 59.5 47.5 55 47 L42 45.5 Z" fill="#ffffff"/>
-  <rect x="7" y="41.5" width="38" height="4.5" rx="1" fill="#ffffff"/>
-  <ellipse cx="29.5" cy="15" rx="3.6" ry="2" fill="#ffffff"/>
+  <rect width="64" height="64" rx="15" fill="#17181a"/>
+  <g transform="translate(32 32) scale(.74) translate(-32 -30.500)" fill="#fff">
+    <mask id="m"><rect width="64" height="64" fill="#fff"/><path d="M32 12v24M31 12c-7 5-10.500 13-11 25M33 12c7 5 10.500 13 11 25" fill="none" stroke="#000" stroke-width="2.200"/></mask>
+    <path mask="url(#m)" d="M11 38.500C10.500 21.500 19 12.500 32 12.500s21.500 9 21 26C46.500 35.500 39.500 34.200 32 34.200s-14.500 1.300-21 4.300Z"/>
+    <rect x="28.500" y="8" width="7" height="3.600" rx="1.800"/>
+    <path d="M9.500 42.500C16 38.700 23.500 37 32 37s16 1.700 22.500 5.500c3.300 2 4.300 6.500 2.700 9.300-.5.900-1.500 1-2.400.5C48 48.700 40.500 47 32 47s-16 1.700-22.800 5.300c-.9.500-1.900.4-2.400-.5-1.600-2.800-.6-7.300 2.700-9.300Z"/>
+  </g>
 </svg>

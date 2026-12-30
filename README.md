@@ -1,16 +1,27 @@
-# React + Vite
+# Caps Osvi
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Tienda de gorras con pedidos por WhatsApp. React + Vite, publicada en https://osvi-cups.com.
 
-Currently, two official plugins are available:
+```bash
+npm install
+npm run dev
+npm run build
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Agregar o cambiar una gorra
 
-## React Compiler
+1. Guardá la foto en `public/images/caps/<photo>.jpg`.
+2. Agregá o editá la gorra en `src/data/products.json`.
+3. Generá las imágenes:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+pip install "rembg[cpu]" pillow scipy pymatting
+python3 scripts/build_images.py          # foto nueva
+python3 scripts/build_images.py cards    # solo cambió el precio o el nombre
+```
 
-## Expanding the ESLint configuration
+El precio va escrito dentro de la tarjeta, así que hay que correr `cards` cada vez que cambie.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Cómo llega la foto a WhatsApp
+
+Un enlace `wa.me` solo puede llevar texto. El mensaje termina con la dirección de la gorra (`/gorra/<slug>` o `/combo/<slug>`), y WhatsApp muestra la imagen de esa página como tarjeta. El build genera un HTML por gorra con esas etiquetas (ver `vite.config.js`).

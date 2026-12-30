@@ -1,42 +1,41 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-
-const WHATSAPP_NUMBER = '50671764417'
-const WHATSAPP_DISPLAY = '+506 7176 4417'
-
-const PRODUCTS = [
-  { id: 1, name: 'Amiri Jazz Hollywood', price: 12000, badge: 'Exclusiva', description: "Negro con bordado blanco 'Amiri Jazz Café and Music' y parche lateral. Estilo urbano de alta gama.", image: '/images/caps/cap_amiri_jazz.jpg' },
-  { id: 2, name: 'AM Monogram Blanca', price: 12000, badge: 'New Arrival', description: 'Blanco con logo AM bordado en negro y malla trasera transpirable. Diseño trucker minimalista.', image: '/images/caps/cap_am_white.jpg' },
-  { id: 3, name: 'AM Monogram Beige', price: 12000, badge: 'New Arrival', description: 'Beige con logo AM bordado en blanco y malla café. Combinación en tonos tierra elegante.', image: '/images/caps/cap_am_tan.jpg' },
-  { id: 4, name: 'LA Dodgers Pink Sky', price: 14000, badge: 'Fitted', description: 'New Era 59FIFTY ajuste cerrado. Rosa con visera celeste y logo LA bordado en relieve. Talla 7 1/8.', image: '/images/caps/cap_dodgers_pink.jpg' },
-  { id: 5, name: 'NY Yankees Pink Panther', price: 14000, badge: 'Fitted', description: 'New Era 59FIFTY ajuste cerrado. Rosa con visera negra y logo NY bordado en negro. Talla 7 1/8.', image: '/images/caps/cap_yankees_pink.jpg' },
-  { id: 6, name: 'Diamondbacks Chrome Flame', price: 13000, badge: 'Limited', description: '9FORTY ajustable en caqui y verde con visera de flamas y cruces bordadas estilo Chrome Hearts.', image: '/images/caps/cap_diamondbacks_chrome.jpg' },
-  { id: 7, name: 'Clemont Rose Gótico', price: 12000, badge: 'New Arrival', description: 'Gorra tonal rosa con tipografía gótica bordada y grabado floral en relieve sobre la copa.', image: '/images/caps/cap_clemont_rose.jpg' },
-  { id: 8, name: 'Versace Medallion Black', price: 15000, badge: 'Premium', description: 'Negro con placa dorada Medusa y estampado jacquard de greca griega. Acabado de lujo.', image: '/images/caps/cap_versace_black.jpg' },
-  { id: 9, name: 'Versace Medusa Red', price: 15000, badge: 'Premium', description: 'Roja con parche de cuero y cabeza de Medusa dorada en relieve. Grecas grabadas en la visera.', image: '/images/caps/cap_versace_red.jpg' },
-  { id: 10, name: 'Versace Medallion Tan', price: 15000, badge: 'Premium', description: 'Beige con medallón circular dorado y estampado de greca griega en jacquard tono sobre tono.', image: '/images/caps/cap_versace_tan.jpg' },
-  { id: 11, name: 'Volcom Stone Black', price: 12000, badge: 'Snapback', description: 'Snapback negro clásico con parche circular Volcom Stone bordado. Ajuste universal.', image: '/images/caps/cap_volcom_black.jpg' },
-  { id: 12, name: 'Rip Curl California', price: 12000, badge: 'Snapback', description: "Snapback negro con parche 'California, A Product of the Search' y oso icónico bordado.", image: '/images/caps/cap_ripcurl_california.jpg' },
-  { id: 13, name: 'Rip Curl Surfing Co', price: 12000, badge: 'Snapback', description: "Snapback negro con parche rectangular 'Ripcurl Surfing Co' bordado en tono arena.", image: '/images/caps/cap_ripcurl_surfing.jpg' },
-  { id: 14, name: 'Hurley Classic Black', price: 12000, badge: 'Snapback', description: 'Trucker negro con parche rectangular Hurley y malla trasera transpirable.', image: '/images/caps/cap_hurley_black.jpg' },
-  { id: 15, name: 'Ferrari Puma White 44', price: 13000, badge: 'Racing', description: 'Blanca con escudo Ferrari y número 44 bordado en rojo. Edición Puma Motorsport.', image: '/images/caps/cap_ferrari_white.jpg' },
-  { id: 16, name: 'Ferrari Puma Racing Red', price: 13000, badge: 'Racing', description: 'Roja con costuras en relieve, escudo Ferrari y logo Puma bordado. Edición Motorsport.', image: '/images/caps/cap_ferrari_red.jpg' },
-  { id: 17, name: 'Supreme Box Logo NY', price: 14000, badge: 'Limited', description: 'New Era 9FORTY roja con box logo Supreme y bordado NY Yankees en blanco.', image: '/images/caps/cap_supreme_ny.jpg' },
-]
-
-const COMBOS = [
-  { id: 1, name: 'Luxury Elite', price: 26000, caps: [8, 9], description: 'El lujo total: Versace Medallion Black con placa Medusa dorada y Versace Medusa Red con parche de cuero. Estatus puro.' },
-  { id: 2, name: 'Racing Pack', price: 22000, caps: [15, 16], description: 'Para los fanáticos de la velocidad: Ferrari Puma White 44 y Ferrari Puma Racing Red, edición Motorsport.' },
-  { id: 3, name: 'Street Classics ×3', price: 29900, caps: [11, 12, 14], description: 'La rotación perfecta para el día a día: Volcom Stone Black, Rip Curl California y Hurley Classic Black.' },
-]
-
-const BRANDS = ['Amiri', 'Versace', 'New Era', 'Supreme', 'Ferrari × Puma', 'Rip Curl', 'Volcom', 'Hurley']
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import PRODUCTS from './data/products.json'
+import COMBOS from './data/combos.json'
+import { WHATSAPP_DISPLAY, capMessage, comboMessage, fmt, waLink } from './lib/order.js'
 
 const byId = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]))
-const fmt = (n) => '₡' + n.toLocaleString('en-US')
-const slug = (s) => s.toLowerCase().replace(/\s+/g, '-')
-const waLink = (text) => `https://wa.me/${WHATSAPP_NUMBER}${text ? `?text=${encodeURIComponent(text)}` : ''}`
-
+const HERO_CAPS = [9, 8, 4, 10, 6, 17].map((id) => byId[id])
 const CATEGORIES = ['Todas', ...new Set(PRODUCTS.map((p) => p.badge))]
+
+// La foto de la Dodgers es ancha: ocupa dos columnas cuando se ve la colección completa
+const WIDE_ID = 4
+
+const cutout = (p) => `/images/cutouts/${p.photo}.webp`
+const photo = (p) => `/images/caps/${p.photo}.jpg`
+// Resplandor: la misma gorra difuminada, para que la luz tenga sus propios colores
+const glow = (p) => ({ '--glow': `url(/images/glows/${p.photo}.webp)` })
+const capFromPath = () => {
+  const m = window.location.pathname.match(/^\/gorra\/([^/]+)/)
+  return (m && PRODUCTS.find((p) => p.slug === m[1])) || null
+}
+
+function Logo() {
+  const id = useId()
+  return (
+    <span className="logo">
+      <svg viewBox="6 7 52 47" aria-hidden="true" fill="currentColor">
+        <mask id={id}>
+          <rect width="64" height="64" fill="#fff" />
+          <path d="M32 12v24M31 12c-7 5-10.500 13-11 25M33 12c7 5 10.500 13 11 25" fill="none" stroke="#000" strokeWidth="2" />
+        </mask>
+        <path mask={`url(#${id})`} d="M11 38.500C10.500 21.500 19 12.500 32 12.500s21.500 9 21 26C46.500 35.500 39.500 34.200 32 34.200s-14.500 1.300-21 4.300Z" />
+        <rect x="28.500" y="8" width="7" height="3.600" rx="1.800" />
+        <path d="M9.500 42.500C16 38.700 23.500 37 32 37s16 1.700 22.500 5.500c3.300 2 4.300 6.500 2.700 9.300-.5.900-1.500 1-2.400.5C48 48.700 40.500 47 32 47s-16 1.700-22.800 5.300c-.9.500-1.900.4-2.400-.5-1.600-2.800-.6-7.300 2.700-9.300Z" />
+      </svg>
+      Caps Osvi
+    </span>
+  )
+}
 
 function WhatsAppIcon({ size = 20 }) {
   return (
@@ -46,182 +45,238 @@ function WhatsAppIcon({ size = 20 }) {
   )
 }
 
-const HERO_ITEMS = [8, 4, 17, 1, 9, 6, 15].map((id) => byId[id])
-const HERO_INTERVAL = 3200
+function Chevron({ flip }) {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" transform={flip ? 'rotate(180)' : undefined}>
+      <path d="m9 5 7 7-7 7" />
+    </svg>
+  )
+}
 
-function HeroDeck({ onOpen }) {
-  const n = HERO_ITEMS.length
-  const [active, setActive] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const [touchX, setTouchX] = useState(null)
+function OrderLink({ message, label, className = 'btn', children }) {
+  return (
+    <a className={className} href={waLink(message)} target="_blank" rel="noopener noreferrer" aria-label={label}>
+      <WhatsAppIcon size={18} /> {children}
+    </a>
+  )
+}
+
+const heroNeighbor = (cap, dir) =>
+  HERO_CAPS[(HERO_CAPS.indexOf(cap) + dir + HERO_CAPS.length) % HERO_CAPS.length]
+
+const loadCutout = (cap) => {
+  const img = new Image()
+  img.src = cutout(cap)
+  return img.decode().catch(() => {})
+}
+
+/* La portada pasa sola, como un mazo: la gorra de encima se aparta y la siguiente ya está debajo. */
+function Hero({ cap, onPick, onOpen, paused }) {
+  const section = useRef(null)
+  const [turn, setTurn] = useState({ prev: null, dir: 1, manual: false })
+  const [held, setHeld] = useState(false)
+  const [inView, setInView] = useState(true)
+
+  const step = useCallback((dir, manual) => {
+    setTurn({ prev: cap, dir, manual })
+    onPick(heroNeighbor(cap, dir))
+  }, [cap, onPick])
 
   useEffect(() => {
-    if (paused) return
-    const t = setInterval(() => setActive((v) => (v + 1) % n), HERO_INTERVAL)
-    return () => clearInterval(t)
-  }, [paused, active, n])
+    const seen = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.4 })
+    seen.observe(section.current)
+    return () => seen.disconnect()
+  }, [])
 
-  const go = (dir) => setActive((v) => (v + dir + n) % n)
-  const current = HERO_ITEMS[active]
+  useEffect(() => {
+    const ready = loadCutout(heroNeighbor(cap, 1))
+    if (paused || held || !inView) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let live = true
+    // Si la persona usó las flechas, le damos más tiempo con la gorra que escogió
+    const timer = setInterval(async () => {
+      if (document.hidden) return
+      await ready
+      if (live) step(1, false)
+    }, turn.manual ? 10000 : 5000)
+    return () => { live = false; clearInterval(timer) }
+  }, [cap, paused, held, inView, turn.manual, step])
 
-  const posOf = (k) => {
-    const d = (k - active + n) % n
-    if (d === 0) return 'center'
-    if (d === 1) return 'right'
-    if (d === n - 1) return 'left'
-    if (d === 2) return 'back-r'
-    if (d === n - 2) return 'back-l'
-    return 'hidden'
+  const { prev, dir } = turn
+  const layers = prev ? [prev, cap] : [cap]
+  const motion = (c) => {
+    if (!prev) return 'is-first'
+    if (c === cap) return dir > 0 ? 'from-under' : 'from-side'
+    return dir > 0 ? 'is-leaving to-side' : 'is-leaving to-under'
   }
 
   return (
-    <div
-      className="hero-visual"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-    >
-      <div
-        className="deck"
-        onTouchStart={(e) => { setTouchX(e.touches[0].clientX); setPaused(true) }}
-        onTouchEnd={(e) => {
-          if (touchX !== null) {
-            const dx = e.changedTouches[0].clientX - touchX
-            if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1)
-          }
-          setTouchX(null)
-          setPaused(false)
-        }}
-      >
-        <div className="hero-glow" aria-hidden="true" />
-        {HERO_ITEMS.map((p, k) => {
-          const pos = posOf(k)
-          return (
-            <button
-              key={p.id}
-              className={`deck-card pos-${pos}`}
-              onClick={() => (pos === 'center' ? onOpen(p) : setActive(k))}
-              tabIndex={pos === 'center' || pos === 'left' || pos === 'right' ? 0 : -1}
-              aria-hidden={pos === 'hidden' || pos.startsWith('back')}
-              aria-label={pos === 'center' ? `Ver detalles de ${p.name}` : `Mostrar ${p.name}`}
-            >
-              <span className="deck-inner">
-                <img src={p.image} alt="" draggable="false" />
-              </span>
-            </button>
-          )
-        })}
+    <section className="hero" ref={section}>
+      <div className="hero-lights" aria-hidden="true">
+        {layers.map((c) => (
+          <div className={`hero-light ${c === cap ? '' : 'is-leaving'}`} key={c.id} style={glow(c)} />
+        ))}
       </div>
-
-      <div className="deck-caption" key={current.id}>
-        <div className="deck-caption-info">
-          <span className="deck-caption-no">N°{String(current.id).padStart(2, '0')} · {current.badge}</span>
-          <strong>{current.name}</strong>
+      <div className="wrap hero-stage">
+        <div className="hero-copy">
+          <h1 lang="en">The style you&nbsp;deserve.</h1>
+          <p>Versace, Amiri, New Era, Ferrari y más. Elegí la tuya y te la coordinamos por WhatsApp desde Cartago.</p>
         </div>
-        <span className="deck-caption-price">{fmt(current.price)}</span>
-        <a
-          className="btn-icon"
-          href={waLink(`¡Hola! Me interesa la gorra *${current.name}* (${fmt(current.price)}). ¿Está disponible?`)}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Pedir ${current.name} por WhatsApp`}
+
+        <div className="hero-show">
+          <button className="hero-cap" onClick={() => onOpen(cap)} aria-label={`Ver detalles de ${cap.name}`}>
+            {layers.map((c) => (
+              <img key={c.id} className={motion(c)} src={cutout(c)} alt="" fetchPriority="high" />
+            ))}
+          </button>
+          <div className="hero-nav" onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)}>
+            <button className="arrow" onClick={() => step(-1, true)} aria-label="Gorra anterior"><Chevron flip /></button>
+            <p aria-live={turn.manual ? 'polite' : 'off'}>
+              <span className="hero-label" key={cap.id}><b>{cap.name}</b><span>{fmt(cap.price)}</span></span>
+            </p>
+            <button className="arrow" onClick={() => step(1, true)} aria-label="Gorra siguiente"><Chevron /></button>
+          </div>
+        </div>
+
+        {/* Se detiene mientras se apunta al botón, para no cambiar la gorra justo al pedirla */}
+        <div
+          className="hero-actions"
+          onPointerEnter={() => setHeld(true)}
+          onPointerLeave={() => setHeld(false)}
+          onFocus={(e) => e.target.matches(':focus-visible') && setHeld(true)}
+          onBlur={() => setHeld(false)}
         >
-          <WhatsAppIcon size={16} /> Pedir
-        </a>
-        <span
-          className={`deck-progress ${paused ? 'is-paused' : ''}`}
-          style={{ animationDuration: `${HERO_INTERVAL}ms` }}
-          aria-hidden="true"
-        />
+          <OrderLink message={capMessage(cap)} label={`Pedir ${cap.name} por WhatsApp`}>Pedir esta gorra</OrderLink>
+          <a className="btn btn-quiet" href="#catalogo">Ver todas</a>
+        </div>
       </div>
-    </div>
+    </section>
   )
 }
 
-function ProductModal({ product, onClose }) {
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose()
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [onClose])
-
+function ProductTile({ product, wide, onOpen }) {
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div
-        className="modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-title"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button className="modal-close" onClick={onClose} aria-label="Cerrar" autoFocus>×</button>
-        <div className="modal-img">
-          <img src={product.image} alt={product.name} />
-        </div>
-        <div className="modal-body">
-          <span className={`tag tag-${slug(product.badge)}`}>{product.badge}</span>
-          <h3 id="modal-title">{product.name}</h3>
-          <p>{product.description}</p>
-          <div className="modal-price">{fmt(product.price)}</div>
-          <a
-            className="btn btn-accent"
-            href={waLink(`¡Hola! Me interesa la gorra *${product.name}* (${fmt(product.price)}). ¿Está disponible?`)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <WhatsAppIcon /> Pedir por WhatsApp
-          </a>
-          <small>Respondemos rápido · Coordinamos pago y entrega por chat</small>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function ProductCard({ product, onOpen }) {
-  return (
-    <article className="card">
-      <button className="card-media" onClick={() => onOpen(product)} aria-label={`Ver detalles de ${product.name}`}>
-        <img src={product.image} alt={product.name} loading="lazy" />
+    <li className={`tile ${product.flush ? 'is-flush' : ''} ${wide ? 'is-wide' : ''}`} style={glow(product)}>
+      <button className="stage" onClick={() => onOpen(product)} aria-label={`Ver detalles de ${product.name}`}>
+        <img src={cutout(product)} alt="" loading="lazy" />
       </button>
-      <span className={`tag tag-${slug(product.badge)}`}>{product.badge}</span>
-      <span className="card-no" aria-hidden="true">N°{String(product.id).padStart(2, '0')}</span>
-      <span className="card-quick" aria-hidden="true">Ver detalles</span>
-      <div className="card-body">
-        <h3>{product.name}</h3>
-        <div className="card-row">
-          <span className="price">{fmt(product.price)}</span>
-          <a
-            className="btn-icon"
-            href={waLink(`¡Hola! Me interesa la gorra *${product.name}* (${fmt(product.price)}). ¿Está disponible?`)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Pedir ${product.name} por WhatsApp`}
-          >
-            <WhatsAppIcon size={16} /> Pedir
-          </a>
+      <div className="tile-info">
+        <div>
+          <h3>{product.name}</h3>
+          <p>{fmt(product.price)}{product.size && <span>Talla {product.size.replace(' ', '\u00a0')}</span>}</p>
         </div>
+        <OrderLink className="btn btn-small" message={capMessage(product)} label={`Pedir ${product.name} por WhatsApp`}>Pedir</OrderLink>
       </div>
+    </li>
+  )
+}
+
+function Combo({ combo }) {
+  const caps = combo.caps.map((id) => byId[id])
+  const full = caps.reduce((sum, c) => sum + c.price, 0)
+  return (
+    <article id={`combo-${combo.slug}`} className="combo">
+      <div className={`stage combo-caps count-${caps.length}`}>
+        {caps.map((c) => <span key={c.id} style={glow(c)}><img src={cutout(c)} alt={c.name} loading="lazy" /></span>)}
+      </div>
+      <h3>{combo.name}</h3>
+      <p>{caps.map((c) => c.name).join(' + ')}</p>
+      <p className="combo-price"><b>{fmt(combo.price)}</b> <s>{fmt(full)}</s> <span>Ahorrás {fmt(full - combo.price)}</span></p>
+      <OrderLink message={comboMessage(combo, caps)}>Pedir este combo</OrderLink>
     </article>
   )
 }
 
+function ChatPreview({ cap }) {
+  const [intro, , ask, link] = capMessage(cap).split('\n\n')
+  return (
+    <figure className="chat">
+      <div className="chat-window">
+        <div className="chat-bar">
+          <img src="/icon-192.png" alt="" width="34" height="34" />
+          <b>Caps Osvi</b>
+        </div>
+        <div className="bubble">
+          <img src={`/images/share/gorra-${cap.slug}.jpg`} alt={`Tarjeta con la foto, el nombre y el precio de ${cap.name}`} width="1200" height="630" loading="lazy" />
+          <p>{intro}</p>
+          <p><b>{cap.name}</b>{cap.size && `, talla ${cap.size}`}<br />{fmt(cap.price)}</p>
+          <p>{ask}</p>
+          <p className="bubble-link">{link.replace('https://', '')}</p>
+        </div>
+      </div>
+      <figcaption>Así llega tu pedido: con la foto y el mensaje ya escrito.</figcaption>
+    </figure>
+  )
+}
+
+function ProductDialog({ product, onClose }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const dialog = ref.current
+    dialog.showModal()
+    document.body.style.overflow = 'hidden'
+    return () => {
+      dialog.close()
+      document.body.style.overflow = ''
+    }
+  }, [])
+
+  return (
+    <dialog
+      ref={ref}
+      className="dialog"
+      aria-labelledby="dialog-title"
+      onCancel={(e) => { e.preventDefault(); onClose() }}
+      onClick={(e) => e.target === ref.current && onClose()}
+    >
+      <div className="dialog-inner">
+        <img className="dialog-photo" src={photo(product)} alt={`Foto real de ${product.name}`} />
+        <div className="dialog-copy">
+          <button className="dialog-close" onClick={onClose}>Cerrar</button>
+          <h2 id="dialog-title">{product.name}</h2>
+          <p>{product.description}</p>
+          <p className="dialog-price">{fmt(product.price)}</p>
+          <OrderLink message={capMessage(product)}>Pedir esta gorra</OrderLink>
+          <small>Tu mensaje lleva la foto de la gorra. El pago y la entrega se coordinan por chat.</small>
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
 function App() {
+  const [heroCap, setHeroCap] = useState(HERO_CAPS[0])
   const [category, setCategory] = useState('Todas')
   const [sort, setSort] = useState('default')
-  const [selected, setSelected] = useState(null)
-  const [comboId, setComboId] = useState(COMBOS[0].id)
+  const [selected, setSelected] = useState(capFromPath)
   const [scrolled, setScrolled] = useState(false)
-  const closeModal = useCallback(() => setSelected(null), [])
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
+    const onScroll = () => setScrolled(window.scrollY > 24)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    const onPop = () => setSelected(capFromPath())
+    window.addEventListener('popstate', onPop)
+    const combo = window.location.pathname.match(/^\/combo\/([^/]+)/)
+    if (combo) document.getElementById(`combo-${combo[1]}`)?.scrollIntoView({ behavior: 'instant' })
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  // Cada gorra tiene su dirección, y el botón "atrás" del teléfono cierra la ficha
+  const open = useCallback((cap) => {
+    window.history.pushState({ fromSite: true }, '', `/gorra/${cap.slug}`)
+    setSelected(cap)
+  }, [])
+  const close = useCallback(() => {
+    if (window.history.state?.fromSite) window.history.back()
+    else {
+      window.history.replaceState(null, '', '/')
+      setSelected(null)
+    }
   }, [])
 
   const visible = useMemo(() => {
@@ -231,243 +286,100 @@ function App() {
     return list
   }, [category, sort])
 
-  const combo = COMBOS.find((c) => c.id === comboId)
-  const comboCaps = combo.caps.map((id) => byId[id])
-  const comboOriginal = comboCaps.reduce((s, c) => s + c.price, 0)
-  const comboSave = comboOriginal - combo.price
+  // Cuántas celdas le sobran a la última fila: las llena el cuadro de "preguntar"
+  const showWide = category === 'Todas'
+  const cells = visible.length + (showWide ? 1 : 0)
+  const askSpan = Object.fromEntries([4, 3, 2].map((cols) => [`--span-${cols}`, cols - (cells % cols)]))
 
   return (
     <>
       <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
         <div className="wrap header-inner">
-          <a href="#top" className="logo">Caps <span>Osvi</span></a>
-          <nav className="nav" aria-label="Principal">
+          <a href="#top" aria-label="Caps Osvi, inicio"><Logo /></a>
+          <nav aria-label="Principal">
             <a href="#catalogo">Catálogo</a>
             <a href="#combos">Combos</a>
             <a href="#como-comprar">Cómo comprar</a>
           </nav>
-          <a className="btn-header" href={waLink('¡Hola! Quiero información sobre las gorras.')} target="_blank" rel="noopener noreferrer">
-            <WhatsAppIcon size={18} /> <span>Escríbenos</span>
-          </a>
+          <OrderLink className="header-chat" message="¡Hola, Osvi! Quiero información sobre las gorras." label="Escribir por WhatsApp">
+            <span>Escribinos</span>
+          </OrderLink>
         </div>
       </header>
 
       <main id="top">
-        {/* HERO */}
-        <section className="hero">
-          <div className="wrap hero-grid">
-            <div className="hero-copy">
-              <span className="eyebrow">Streetwear · Cartago, Costa Rica</span>
-              <h1>The style<br /><em>you deserve.</em></h1>
-              <p>Gorras exclusivas de las marcas que marcan tendencia. Elegí la tuya, escribinos por WhatsApp y la coordinamos al toque.</p>
-              <div className="hero-ctas">
-                <a href="#catalogo" className="btn btn-light">Ver colección</a>
-                <a href="#combos" className="btn btn-ghost">Ver combos</a>
-              </div>
-              <ul className="hero-stats">
-                <li><strong>{PRODUCTS.length}</strong><span>modelos</span></li>
-                <li><strong>{fmt(Math.min(...PRODUCTS.map((p) => p.price)))}</strong><span>desde</span></li>
-                <li><strong>{COMBOS.length}</strong><span>combos con descuento</span></li>
-              </ul>
-            </div>
-<HeroDeck onOpen={setSelected} />
-          </div>
-        </section>
+        <Hero paused={Boolean(selected)} cap={heroCap} onPick={setHeroCap} onOpen={open} />
 
-        {/* BRANDS MARQUEE */}
-        <div className="marquee" aria-label="Marcas disponibles">
-          <div className="marquee-track">
-            {[...BRANDS, ...BRANDS].map((b, i) => (
-              <span key={i} aria-hidden={i >= BRANDS.length}>{b}</span>
-            ))}
-          </div>
-        </div>
-
-        {/* CATALOG */}
-        <section id="catalogo" className="section">
-          <div className="wrap">
-            <div className="section-head">
-              <div>
-                <span className="eyebrow">Colección</span>
-                <h2>Gorras exclusivas</h2>
-              </div>
-              <label className="sort">
-                <span>Ordenar</span>
-                <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                  <option value="default">Destacadas</option>
-                  <option value="asc">Precio: menor a mayor</option>
-                  <option value="desc">Precio: mayor a menor</option>
-                </select>
-              </label>
-            </div>
-
-            <div className="chips" role="tablist" aria-label="Filtrar por categoría">
-              {CATEGORIES.map((c) => {
-                const count = c === 'Todas' ? PRODUCTS.length : PRODUCTS.filter((p) => p.badge === c).length
-                return (
-                  <button
-                    key={c}
-                    role="tab"
-                    aria-selected={category === c}
-                    className={`chip ${category === c ? 'is-active' : ''}`}
-                    onClick={() => setCategory(c)}
-                  >
-                    {c} <span>{count}</span>
-                  </button>
-                )
-              })}
-            </div>
-
-            <div className="grid">
-              {visible.map((p) => (
-                <ProductCard key={p.id} product={p} onOpen={setSelected} />
+        <section id="catalogo" className="catalog">
+          <div className="wrap catalog-head">
+            <h2>Las gorras</h2>
+            <label className="sort">
+              <span>Ordenar</span>
+              <select value={sort} onChange={(e) => setSort(e.target.value)}>
+                <option value="default">Destacadas</option>
+                <option value="asc">Menor precio</option>
+                <option value="desc">Mayor precio</option>
+              </select>
+            </label>
+            <div className="filters" role="group" aria-label="Filtrar por tipo">
+              {CATEGORIES.map((c) => (
+                <button key={c} aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</button>
               ))}
             </div>
           </div>
+          <ul className="wrap wall">
+            {visible.map((p) => <ProductTile key={p.id} product={p} wide={showWide && p.id === WIDE_ID} onOpen={open} />)}
+            <li className="tile-ask" style={askSpan}>
+              <h3>¿Buscás una que no está aquí?</h3>
+              <p>Contanos cuál es. Puede que la tengamos o la consigamos.</p>
+              <OrderLink message="¡Hola, Osvi! Estoy buscando un modelo de gorra que no vi en la página.">Preguntar</OrderLink>
+            </li>
+          </ul>
         </section>
 
-        {/* COMBOS */}
-        <section id="combos" className="section section-alt">
-          <div className="wrap">
-            <div className="section-head">
-              <div>
-                <span className="eyebrow">Ahorrá más</span>
-                <h2>Combos promocionales</h2>
-              </div>
-            </div>
-
-            <div className="combos">
-              <div className="combo-list" role="tablist" aria-label="Combos">
-                {COMBOS.map((c) => {
-                  const orig = c.caps.reduce((s, id) => s + byId[id].price, 0)
-                  return (
-                    <button
-                      key={c.id}
-                      role="tab"
-                      aria-selected={c.id === comboId}
-                      className={`combo-item ${c.id === comboId ? 'is-active' : ''}`}
-                      onClick={() => setComboId(c.id)}
-                    >
-                      <div className="combo-thumbs">
-                        {c.caps.map((id) => <img key={id} src={byId[id].image} alt="" />)}
-                      </div>
-                      <div className="combo-item-info">
-                        <strong>{c.name}</strong>
-                        <span>{c.caps.length} gorras</span>
-                      </div>
-                      <div className="combo-item-price">
-                        <s>{fmt(orig)}</s>
-                        <b>{fmt(c.price)}</b>
-                      </div>
-                    </button>
-                  )
-                })}
-              </div>
-
-              <div className="combo-detail" key={combo.id}>
-                <div className="combo-detail-head">
-                  <h3>Combo {combo.name}</h3>
-                  <span className="save-pill">Ahorrás {fmt(comboSave)}</span>
-                </div>
-                <p>{combo.description}</p>
-                <div className={`combo-caps cols-${comboCaps.length}`}>
-                  {comboCaps.map((cap) => (
-                    <button key={cap.id} className="combo-cap" onClick={() => setSelected(cap)}>
-                      <img src={cap.image} alt={cap.name} loading="lazy" />
-                      <span className="combo-cap-name">{cap.name}</span>
-                      <span className="combo-cap-price">{fmt(cap.price)}</span>
-                    </button>
-                  ))}
-                </div>
-                <div className="combo-foot">
-                  <div>
-                    <span className="label">Precio del combo</span>
-                    <div className="combo-total">
-                      <s>{fmt(comboOriginal)}</s>
-                      <b>{fmt(combo.price)}</b>
-                    </div>
-                  </div>
-                  <a
-                    className="btn btn-accent"
-                    href={waLink(`¡Hola! Quiero el *Combo ${combo.name}* (${comboCaps.map((c) => c.name).join(' + ')}) por ${fmt(combo.price)}.`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <WhatsAppIcon /> Ordenar combo
-                  </a>
-                </div>
-              </div>
-            </div>
+        <section id="combos">
+          <div className="wrap section-head">
+            <h2>Llevá dos o tres y pagá menos</h2>
+          </div>
+          <div className="wrap combos">
+            {COMBOS.map((c) => <Combo key={c.id} combo={c} />)}
           </div>
         </section>
 
-        {/* HOW TO BUY */}
-        <section id="como-comprar" className="section">
-          <div className="wrap">
-            <div className="section-head center">
-              <div>
-                <span className="eyebrow">Fácil y rápido</span>
-                <h2>Cómo comprar</h2>
-              </div>
+        <section id="como-comprar" className="how">
+          <div className="wrap how-inner">
+            <div>
+              <h2>Cómo comprar</h2>
+              <ol>
+                <li><h3>Elegí tu gorra</h3><p>Tocá Pedir en la gorra o el combo que te guste.</p></li>
+                <li><h3>Enviá el mensaje</h3><p>Se abre WhatsApp con el pedido escrito y la foto. Te confirmamos si está disponible.</p></li>
+                <li><h3>Coordinamos</h3><p>El pago y la entrega los acordamos en el mismo chat.</p></li>
+              </ol>
             </div>
-            <ol className="steps">
-              <li>
-                <span className="step-n">01</span>
-                <h3>Elegí tu gorra</h3>
-                <p>Explorá el catálogo o un combo y tocá <b>Pedir</b> en la que te guste.</p>
-              </li>
-              <li>
-                <span className="step-n">02</span>
-                <h3>Escribinos</h3>
-                <p>Se abre WhatsApp con tu pedido listo. Confirmamos disponibilidad al instante.</p>
-              </li>
-              <li>
-                <span className="step-n">03</span>
-                <h3>Coordinamos</h3>
-                <p>Acordamos el pago y la entrega por chat. Así de simple.</p>
-              </li>
-            </ol>
-
-            <div className="cta-band">
-              <div>
-                <h3>¿Buscás un modelo que no ves aquí?</h3>
-                <p>Preguntanos, puede que lo tengamos o lo consigamos.</p>
-              </div>
-              <a className="btn btn-accent" href={waLink('¡Hola! Estoy buscando un modelo de gorra específico.')} target="_blank" rel="noopener noreferrer">
-                <WhatsAppIcon /> Preguntar ahora
-              </a>
-            </div>
+            <ChatPreview cap={heroCap} />
           </div>
         </section>
       </main>
 
       <footer className="site-footer">
         <div className="wrap footer-inner">
-          <div>
-            <a href="#top" className="logo">Caps <span>Osvi</span></a>
-            <p>Gorras exclusivas · Cartago, Costa Rica</p>
+          <div className="footer-brand">
+            <Logo />
+            <p>Gorras exclusivas en Cartago, Costa Rica.</p>
           </div>
-          <div className="footer-links">
+          <nav aria-label="Pie de página">
             <a href="#catalogo">Catálogo</a>
             <a href="#combos">Combos</a>
             <a href="#como-comprar">Cómo comprar</a>
-            <a href={waLink()} target="_blank" rel="noopener noreferrer" className="wa">{WHATSAPP_DISPLAY}</a>
-          </div>
+          </nav>
+          <a className="btn btn-quiet" href={waLink()} target="_blank" rel="noopener noreferrer">
+            <WhatsAppIcon size={18} /> {WHATSAPP_DISPLAY}
+          </a>
+          <small>© {new Date().getFullYear()} Caps Osvi</small>
         </div>
-        <div className="wrap footer-copy">© {new Date().getFullYear()} Caps Osvi. Todos los derechos reservados.</div>
       </footer>
 
-      <a
-        className="wa-float"
-        href={waLink('¡Hola! Quiero información sobre las gorras.')}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Escribir por WhatsApp"
-      >
-        <WhatsAppIcon size={28} />
-      </a>
-
-      {selected && <ProductModal product={selected} onClose={closeModal} />}
+      {selected && <ProductDialog key={selected.id} product={selected} onClose={close} />}
     </>
   )
 }
